@@ -1,0 +1,96 @@
+<div class="ai-page">
+  <div class="ai-header">
+    <div class="ai-title">
+      <div class="ai-icon">✦</div>
+      <div>
+        <h1>FASHORA AI Agent</h1>
+        <p>Asisten cerdas untuk membantu mengelola bisnis fashion kamu.</p>
+      </div>
+    </div>
+
+    <button class="clear-button" (click)="clearChat()">
+      + Percakapan Baru
+    </button>
+  </div>
+
+  <div class="ai-status">
+    <span class="status-dot"></span>
+    AI Assistant
+    <span class="status-divider">|</span>
+    Terhubung ke data FASHORA
+  </div>
+
+  <div class="chat-container">
+    <div class="welcome" *ngIf="messages.length === 1">
+      <div class="welcome-icon">✦</div>
+      <h2>Apa yang ingin kamu ketahui?</h2>
+      <p>Tanyakan apa saja seputar penjualan, produk, stok, dan pelanggan.</p>
+
+      <div class="suggestions">
+        <button
+          *ngFor="let suggestion of suggestions"
+          (click)="sendMessage(suggestion)"
+        >
+          <span>✧</span>
+          {{ suggestion }}
+        </button>
+      </div>
+    </div>
+
+    <div class="messages">
+      <div
+        *ngFor="let item of messages; let i = index"
+        class="message-row"
+        [class.user-row]="item.role === 'user'"
+      >
+        <div class="avatar" *ngIf="item.role === 'assistant'">✦</div>
+
+        <div class="message-content">
+          <div class="message-label">
+            {{ item.role === 'assistant' ? 'FASHORA AI' : 'Kamu' }}
+          </div>
+          <div class="message-bubble" [class.user-bubble]="item.role === 'user'">
+            {{ item.content }}
+          </div>
+          <div class="message-time">
+            {{ item.time | date:'HH:mm' }}
+          </div>
+        </div>
+
+        <div class="avatar user-avatar" *ngIf="item.role === 'user'">K</div>
+      </div>
+
+      <div class="message-row" *ngIf="loading">
+        <div class="avatar">✦</div>
+        <div class="message-content">
+          <div class="message-label">FASHORA AI</div>
+          <div class="message-bubble typing">Sedang menganalisis data...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="chat-input">
+      <textarea
+        [(ngModel)]="message"
+        (keydown.enter)="onEnter($event)"
+        placeholder="Tanyakan sesuatu tentang bisnis FASHORA..."
+        rows="1"
+        [disabled]="loading"
+      ></textarea>
+
+      <button
+        class="send-button"
+        (click)="sendMessage()"
+        [disabled]="!message.trim() || loading"
+        aria-label="Kirim pesan"
+      >
+        ↑
+      </button>
+    </div>
+    <p class="input-disclaimer">
+      AI dapat membuat kesalahan. Periksa kembali informasi penting.
+    </p>
+  </div>
+</div>

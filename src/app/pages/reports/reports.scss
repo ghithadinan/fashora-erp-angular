@@ -281,3 +281,33 @@ table {
     grid-template-columns: 1fr;
   }
 }
+
+.status-select {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+
+  &.status-completed {
+    background: #e5f7ef;
+    color: #269b70;
+  }
+
+  &.status-processing {
+    background: #edf0ff;
+    color: #5269d9;
+  }
+
+  &.status-pending {
+    background: #fff3e3;
+    color: #b98232;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+}

@@ -166,12 +166,21 @@
               <strong>{{ formatRupiah(sale.total) }}</strong>
             </td>
             <td>
-                <span
-                  class="status-badge"
-                  [ngClass]="getStatusClass(sale.status)"
-                >
-                  {{ sale.status }}
-                </span>
+              <select
+                class="status-select"
+                [ngClass]="getStatusClass(sale.status)"
+                [ngModel]="sale.status"
+                (ngModelChange)="updateSaleStatus(sale, $event)"
+                [disabled]="updatingSaleId === sale.id"
+              >
+                <option value="Selesai">Selesai</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Menunggu Bayar">Menunggu Bayar</option>
+              </select>
+
+              <small *ngIf="updatingSaleId === sale.id">
+                Menyimpan...
+              </small>
             </td>
           </tr>
           </tbody>

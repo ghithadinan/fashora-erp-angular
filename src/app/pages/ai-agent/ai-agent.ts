@@ -1,0 +1,105 @@
+import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../core/services/api.service';
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  time: Date;
+}
+
+@Component({
+  selector: 'app-ai-agent',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './ai-agent.html',
+  styleUrl: './ai-agent.scss',
+})
+export class AiAgent {
+  private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  message = '';
+  loading = false;
+
+  messages: ChatMessage[] = [
+    {
+      role: 'assistant',
+      content:
+        'Halo! Saya FASHORA AI Assistant. Saya bisa membantu menganalisis penjualan, stok produk, pelanggan, dan performa bisnis tokomu.',
+      time: new Date(),
+    },
+  ];
+
+  suggestions = [
+    'Bagaimana performa penjualan hari ini?',
+    'Produk apa yang stoknya mulai menipis?',
+    'Siapa pelanggan dengan transaksi terbanyak?',
+    'Berikan ringkasan kondisi bisnis saya.',
+  ];
+
+  sendMessage(text?: string): void {
+    const content = (text ?? this.message).trim();
+
+    if (!content || this.loading) return;
+
+    this.messages.push({
+      role: 'user',
+      content,
+      time: new Date(),
+    });
+
+    this.message = '';
+    this.loading = true;
+    this.cdr.detectChanges();
+
+    const history = this.messages
+      .slice(-11, -1)
+      .map(({ role, content }) => ({ role, content }));
+
+    this.api.chatWithAi(content, history).subscribe({
+      next: (response) => {
+        this.messages.push({
+          role: 'assistant',
+          content: response.reply,
+          time: new Date(),
+        });
+
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        this.messages.push({
+          role: 'assistant',
+          content:
+            error?.error?.error ||
+            'Maaf, AI Agent belum dapat memproses permintaan. Silakan coba lagi.',
+          time: new Date(),
+        });
+
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  onEnter(event: Event): void {
+    const keyboardEvent = event as KeyboardEvent;
+
+    if (!keyboardEvent.shiftKey) {
+      keyboardEvent.preventDefault();
+      this.sendMessage();
+    }
+  }
+
+  clearChat(): void {
+    this.messages = [
+      {
+        role: 'assistant',
+        content: 'Percakapan baru dimulai. Ada yang bisa saya bantu?',
+        time: new Date(),
+      },
+    ];
+  }
+}

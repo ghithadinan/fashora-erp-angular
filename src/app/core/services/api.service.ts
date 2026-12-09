@@ -137,4 +137,28 @@ export class ApiService {
       })
     );
   }
+
+  updateSaleStatus(
+    id: string,
+    status: string
+  ): Observable<{ ok: boolean; message: string }> {
+    return this.http.patch<{
+      ok: boolean;
+      message: string;
+    }>(
+      `${this.apiUrl}/sales/${encodeURIComponent(id)}`,
+      { status }
+    ).pipe(
+      tap(() => {
+        this.bootstrapCache = undefined;
+      })
+    );
+  }
+
+  chatWithAi(message: string, history: { role: 'user' | 'assistant'; content: string }[] = []) {
+    return this.http.post<{ reply: string }>(
+      `${this.apiUrl}/ai/chat`,
+      { message, history }
+    );
+  }
 }

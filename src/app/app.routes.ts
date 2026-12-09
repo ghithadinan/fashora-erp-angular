@@ -4,6 +4,7 @@ import { Products } from './pages/products/products';
 import { Customers } from './pages/customers/customers';
 import { Sales } from './pages/sales/sales';
 import { Reports } from './pages/reports/reports';
+import { AiAgent } from './pages/ai-agent/ai-agent';
 
 export const routes: Routes = [
   { path: '', component: Dashboard },
@@ -11,5 +12,6 @@ export const routes: Routes = [
   { path: 'customers', component: Customers },
   { path: 'sales', component: Sales },
   { path: 'reports', component: Reports },
-  { path: '**', redirectTo: '' }
+  { path: 'ai-agent', component: AiAgent },
+  { path: '**', redirectTo: '' },
 ];

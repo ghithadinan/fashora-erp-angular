@@ -22,6 +22,7 @@ import {
 export class Reports implements OnInit {
   private readonly api = inject(ApiService);
   private readonly cdr = inject(ChangeDetectorRef);
+  updatingSaleId: string | null = null;
 
   products: Product[] = [];
   sales: Sale[] = [];
@@ -150,5 +151,33 @@ export class Reports implements OnInit {
       default:
         return '';
     }
+  }
+
+  updateSaleStatus(sale: Sale, status: string): void {
+    if (sale.status === status) return;
+
+    const oldStatus = sale.status;
+
+    this.updatingSaleId = sale.id;
+    this.error = '';
+
+    this.api.updateSaleStatus(sale.id, status).subscribe({
+      next: () => {
+        sale.status = status;
+        this.updatingSaleId = null;
+        this.cdr.detectChanges();
+
+        // Refresh statistik laporan
+        this.loadReports();
+      },
+      error: (err) => {
+        this.updatingSaleId = null;
+        this.error =
+          err?.error?.error || 'Gagal memperbarui status transaksi.';
+
+        sale.status = oldStatus;
+        this.cdr.detectChanges();
+      },
+    });
   }
 }
