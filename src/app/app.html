@@ -1,39 +1,69 @@
+
 <div class="app-shell">
-  <aside class="sidebar">
+
+  @if (isMenuOpen) {
+    <button
+      class="sidebar-backdrop"
+      aria-label="Tutup menu"
+      (click)="closeMenu()">
+    </button>
+  }
+
+  <aside class="sidebar" [class.is-open]="isMenuOpen">
+
     <div class="brand">
       <div class="brand-logo">F</div>
       <div>
         <h2>FASHORA</h2>
-        <span>ERP MANAGEMENT</span>
+        <span>RETAIL MANAGEMENT</span>
       </div>
+
+      <button
+        class="close-menu"
+        aria-label="Tutup menu"
+        (click)="closeMenu()">
+        ✕
+      </button>
     </div>
 
-    <div class="nav-label">MENU UTAMA</div>
+    <div class="nav-label">WORKSPACE</div>
 
     <nav>
-      <a routerLink="/" routerLinkActive="active"
-         [routerLinkActiveOptions]="{ exact: true }">
+      <a routerLink="/"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         (click)="closeMenu()">
         <span>▦</span> Dashboard
       </a>
 
-      <a routerLink="/products" routerLinkActive="active">
-        <span>◈</span> Produk
+      <a routerLink="/sales"
+         routerLinkActive="active"
+         (click)="closeMenu()">
+        <span>↗</span> Penjualan
       </a>
 
-      <a routerLink="/sales" routerLinkActive="active">
-        <span>▤</span> Penjualan
+      <a routerLink="/products"
+         routerLinkActive="active"
+         (click)="closeMenu()">
+        <span>◇</span> Produk
       </a>
 
-      <a routerLink="/customers" routerLinkActive="active">
+      <a routerLink="/customers"
+         routerLinkActive="active"
+         (click)="closeMenu()">
         <span>♙</span> Pelanggan
       </a>
 
-      <a routerLink="/reports" routerLinkActive="active">
-        <span>💰</span> Laporan
+      <a routerLink="/reports"
+         routerLinkActive="active"
+         (click)="closeMenu()">
+        <span>▥</span> Laporan
       </a>
 
-      <a routerLink="/ai-agent" routerLinkActive="active">
-        <span>✦</span> AI Agent
+      <a routerLink="/ai-agent"
+         routerLinkActive="active"
+         (click)="closeMenu()">
+        <span>✧</span> AI Agent
       </a>
     </nav>
 
@@ -44,20 +74,36 @@
   </aside>
 
   <main class="main-content">
+
     <header class="topbar">
-      <div>
-        <h3>FASHORA ERP</h3>
-        <p>Fashion Retail Management System</p>
+
+      <div class="topbar-left">
+        <button
+          class="menu-toggle"
+          aria-label="Buka menu"
+          [attr.aria-expanded]="isMenuOpen"
+          (click)="toggleMenu()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <div>
+          <h3>FASHORA ERP</h3>
+          <p>Fashion Retail Management System</p>
+        </div>
       </div>
 
       <div class="user-profile">
         <div class="avatar">A</div>
         <span>Administrator</span>
       </div>
+
     </header>
 
     <section class="page-content">
       <router-outlet></router-outlet>
     </section>
+
   </main>
 </div>
