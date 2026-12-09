@@ -3,11 +3,13 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { Products } from './pages/products/products';
 import { Customers } from './pages/customers/customers';
 import { Sales } from './pages/sales/sales';
+import { Reports } from './pages/reports/reports';
 
 export const routes: Routes = [
   { path: '', component: Dashboard },
   { path: 'products', component: Products },
   { path: 'customers', component: Customers },
   { path: 'sales', component: Sales },
+  { path: 'reports', component: Reports },
   { path: '**', redirectTo: '' }
 ];

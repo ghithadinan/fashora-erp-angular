@@ -1,0 +1,184 @@
+<div class="reports-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Laporan</h1>
+      <p>Ikhtisar performa penjualan dan inventaris.</p>
+    </div>
+
+    <button
+      class="btn-outline"
+      (click)="loadReports()"
+      [disabled]="loading"
+    >
+      ↻ Muat Ulang
+    </button>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    Memuat data laporan...
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- Statistik -->
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>Omzet Tercatat</span>
+          <span class="stat-icon">↗</span>
+        </div>
+        <h2>{{ formatRupiah(totalRevenue) }}</h2>
+        <small>Dari transaksi selesai</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>Jumlah Transaksi</span>
+          <span class="stat-icon">▣</span>
+        </div>
+        <h2>{{ totalTransactions }}</h2>
+        <small>Semua status</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>Rata-rata Order</span>
+          <span class="stat-icon">◇</span>
+        </div>
+        <h2>{{ formatRupiah(averageOrder) }}</h2>
+        <small>Nilai per transaksi selesai</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>Estimasi Nilai Stok</span>
+          <span class="stat-icon">▤</span>
+        </div>
+        <h2>{{ formatRupiah(stockValue) }}</h2>
+        <small>Harga jual × stok</small>
+      </div>
+
+    </div>
+
+    <!-- Ringkasan -->
+    <div class="summary-grid">
+
+      <div class="content-card">
+        <div class="card-heading">
+          <h3>Ringkasan Status Pesanan</h3>
+        </div>
+
+        <div class="summary-list">
+          <div
+            class="summary-row"
+            *ngFor="let item of statusSummary"
+          >
+            <span>{{ item.name }}</span>
+            <strong>{{ item.count }} pesanan</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="card-heading">
+          <h3>Komposisi Kategori Produk</h3>
+        </div>
+
+        <div
+          class="summary-list"
+          *ngIf="categorySummary.length > 0"
+        >
+          <div
+            class="summary-row"
+            *ngFor="let item of categorySummary"
+          >
+            <span>{{ item.name }}</span>
+            <strong>{{ item.count }} produk</strong>
+          </div>
+        </div>
+
+        <div
+          class="empty-message"
+          *ngIf="categorySummary.length === 0"
+        >
+          Belum ada data kategori produk.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Transaksi terbaru -->
+    <div class="content-card transactions-card">
+
+      <div class="table-heading">
+        <h3>Transaksi Terbaru</h3>
+
+        <input
+          type="search"
+          [(ngModel)]="search"
+          placeholder="Cari invoice / pelanggan..."
+          class="search-input"
+        />
+      </div>
+
+      <div
+        class="empty-message"
+        *ngIf="filteredSales.length === 0"
+      >
+        {{
+          search
+            ? 'Transaksi tidak ditemukan.'
+            : 'Belum ada transaksi penjualan.'
+        }}
+      </div>
+
+      <div
+        class="table-wrapper"
+        *ngIf="filteredSales.length > 0"
+      >
+        <table>
+          <thead>
+          <tr>
+            <th>No. Invoice</th>
+            <th>Pelanggan</th>
+            <th>Tanggal</th>
+            <th>Item</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr *ngFor="let sale of filteredSales">
+            <td>
+              <strong>{{ sale.id }}</strong>
+            </td>
+            <td>{{ sale.customer }}</td>
+            <td>{{ sale.date | date:'yyyy-MM-dd' }}</td>
+            <td>{{ sale.items }}</td>
+            <td>
+              <strong>{{ formatRupiah(sale.total) }}</strong>
+            </td>
+            <td>
+                <span
+                  class="status-badge"
+                  [ngClass]="getStatusClass(sale.status)"
+                >
+                  {{ sale.status }}
+                </span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </ng-container>
+</div>
