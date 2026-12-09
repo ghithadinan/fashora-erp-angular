@@ -1,4 +1,6 @@
+
 <div class="ai-page">
+  <!-- Header -->
   <div class="ai-header">
     <div class="ai-title">
       <div class="ai-icon">✦</div>
@@ -13,6 +15,7 @@
     </button>
   </div>
 
+  <!-- Status -->
   <div class="ai-status">
     <span class="status-dot"></span>
     AI Assistant
@@ -20,58 +23,118 @@
     Terhubung ke data FASHORA
   </div>
 
+  <!-- Chat Container -->
   <div class="chat-container">
-    <div class="welcome" *ngIf="messages.length === 1">
-      <div class="welcome-icon">✦</div>
-      <h2>Apa yang ingin kamu ketahui?</h2>
-      <p>Tanyakan apa saja seputar penjualan, produk, stok, dan pelanggan.</p>
 
+    <!-- Welcome Screen -->
+    <div class="welcome" *ngIf="messages.length === 1 && !loading">
+      <div class="welcome-icon">✦</div>
+
+      <h2>Apa yang ingin kamu ketahui?</h2>
+
+      <p>
+        Tanyakan apa saja seputar penjualan, produk, stok, dan pelanggan.
+      </p>
+
+      <!-- Suggested Questions -->
       <div class="suggestions">
         <button
-          *ngFor="let suggestion of suggestions"
-          (click)="sendMessage(suggestion)"
+          *ngFor="let item of suggestions"
+          class="suggestion-card"
+          (click)="sendMessage(item.text)"
+          [disabled]="loading"
         >
-          <span>✧</span>
-          {{ suggestion }}
+          <span>{{ item.icon }}</span>
+          {{ item.text }}
         </button>
       </div>
     </div>
 
+    <!-- Chat Messages -->
     <div class="messages">
+
       <div
         *ngFor="let item of messages; let i = index"
         class="message-row"
         [class.user-row]="item.role === 'user'"
       >
-        <div class="avatar" *ngIf="item.role === 'assistant'">✦</div>
+
+        <!-- AI Avatar -->
+        <div
+          class="avatar"
+          *ngIf="item.role === 'assistant'"
+        >
+          ✦
+        </div>
 
         <div class="message-content">
+
+          <!-- Sender -->
           <div class="message-label">
             {{ item.role === 'assistant' ? 'FASHORA AI' : 'Kamu' }}
           </div>
-          <div class="message-bubble" [class.user-bubble]="item.role === 'user'">
-            {{ item.content }}
+
+          <!-- Message Bubble -->
+          <div
+            class="message-bubble"
+            [class.user-bubble]="item.role === 'user'"
+          >
+
+            <!-- AI Message: Markdown -->
+            <ng-container
+              *ngIf="item.role === 'assistant'; else userMessage"
+            >
+              <div
+                class="markdown-content"
+                [innerHTML]="renderMarkdown(item.content)"
+              ></div>
+            </ng-container>
+
+            <!-- User Message: Plain Text -->
+            <ng-template #userMessage>
+              {{ item.content }}
+            </ng-template>
+
           </div>
+
+          <!-- Message Time -->
           <div class="message-time">
             {{ item.time | date:'HH:mm' }}
           </div>
+
         </div>
 
-        <div class="avatar user-avatar" *ngIf="item.role === 'user'">K</div>
+        <!-- User Avatar -->
+        <div
+          class="avatar user-avatar"
+          *ngIf="item.role === 'user'"
+        >
+          K
+        </div>
+
       </div>
 
+      <!-- Loading Indicator -->
       <div class="message-row" *ngIf="loading">
         <div class="avatar">✦</div>
+
         <div class="message-content">
           <div class="message-label">FASHORA AI</div>
-          <div class="message-bubble typing">Sedang menganalisis data...</div>
+
+          <div class="message-bubble typing">
+            Sedang menganalisis data...
+          </div>
         </div>
       </div>
+
     </div>
   </div>
 
+  <!-- Chat Input -->
   <div class="chat-input-area">
+
     <div class="chat-input">
+
       <textarea
         [(ngModel)]="message"
         (keydown.enter)="onEnter($event)"
@@ -88,9 +151,12 @@
       >
         ↑
       </button>
+
     </div>
+
     <p class="input-disclaimer">
       AI dapat membuat kesalahan. Periksa kembali informasi penting.
     </p>
+
   </div>
 </div>

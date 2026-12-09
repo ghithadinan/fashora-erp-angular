@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { marked } from 'marked';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -32,11 +33,28 @@ export class AiAgent {
     },
   ];
 
+
   suggestions = [
-    'Bagaimana performa penjualan hari ini?',
-    'Produk apa yang stoknya mulai menipis?',
-    'Siapa pelanggan dengan transaksi terbanyak?',
-    'Berikan ringkasan kondisi bisnis saya.',
+    {
+      icon: '✧',
+      text: 'Bagaimana performa penjualan FASHORA saat ini?',
+    },
+    {
+      icon: '✧',
+      text: 'Apa saja 5 produk paling laris dan bagaimana kondisi stoknya?',
+    },
+    {
+      icon: '✧',
+      text: 'Produk apa saja yang stoknya menipis dan perlu segera restock?',
+    },
+    {
+      icon: '✧',
+      text: 'Siapa pelanggan dengan kontribusi pembelian terbesar?',
+    },
+    {
+      icon: '✧',
+      text: 'Apa 3 rekomendasi strategi untuk meningkatkan penjualan FASHORA?',
+    },
   ];
 
   sendMessage(text?: string): void {
@@ -91,6 +109,12 @@ export class AiAgent {
       keyboardEvent.preventDefault();
       this.sendMessage();
     }
+  }
+
+  renderMarkdown(content: string): string {
+    return marked.parse(content, {
+      async: false,
+    }) as string;
   }
 
   clearChat(): void {
