@@ -98,4 +98,22 @@ export class ApiService {
       .post<{ ok: boolean }>(`${this.apiUrl}/restock`, data)
       .pipe(tap(() => this.refreshBootstrap()));
   }
+
+  deleteSale(id: string): Observable<{
+    ok: boolean;
+    message: string;
+    restoredStock: number;
+  }> {
+    return this.http.delete<{
+      ok: boolean;
+      message: string;
+      restoredStock: number;
+    }>(
+      `${this.apiUrl}/sales/${encodeURIComponent(id)}`
+    ).pipe(
+      tap(() => {
+        this.bootstrapCache = undefined;
+      })
+    );
+  }
 }

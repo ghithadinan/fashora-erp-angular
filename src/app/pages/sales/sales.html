@@ -1,1 +1,251 @@
-<p>sales works!</p>
+
+<div class="sales-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Penjualan</h1>
+      <p>Kelola transaksi dan pantau penjualan produk.</p>
+    </div>
+
+    <button class="btn-primary" (click)="openCreateForm()">
+      <span>+</span> Buat Penjualan
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon purple">▤</div>
+      <div>
+        <span class="summary-label">Total Transaksi</span>
+        <h2>{{ totalTransactions }}</h2>
+        <small>Seluruh transaksi</small>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">Rp</div>
+      <div>
+        <span class="summary-label">Total Pendapatan</span>
+        <h2>{{ formatRupiah(totalRevenue) }}</h2>
+        <small>Transaksi selesai</small>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">▣</div>
+      <div>
+        <span class="summary-label">Produk Terjual</span>
+        <h2>{{ totalItemsSold }}</h2>
+        <small>Total unit terjual</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-error" *ngIf="error && !showForm">
+    {{ error }}
+  </div>
+
+  <div class="alert alert-success" *ngIf="success">
+    {{ success }}
+  </div>
+
+  <!-- Sales table -->
+  <div class="content-card">
+    <div class="table-header">
+      <div>
+        <h3>Riwayat Penjualan</h3>
+        <p>Daftar seluruh transaksi penjualan.</p>
+      </div>
+
+      <button class="btn-outline" (click)="loadSales()" [disabled]="loading">
+        Muat Ulang
+      </button>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      Memuat data penjualan...
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && sales.length === 0">
+      <div class="empty-icon">▤</div>
+      <h3>Belum ada transaksi</h3>
+      <p>Transaksi penjualan yang dibuat akan muncul di sini.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading && sales.length > 0">
+      <table>
+        <thead>
+        <tr>
+          <th>ID Transaksi</th>
+          <th>Pelanggan</th>
+          <th>Tanggal</th>
+          <th>Jumlah</th>
+          <th>Total</th>
+          <th>Metode</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let sale of sales">
+          <td>
+            <strong class="invoice-id">{{ sale.id }}</strong>
+          </td>
+          <td>{{ sale.customer }}</td>
+          <td>{{ sale.date | date:'dd MMM yyyy' }}</td>
+          <td>{{ sale.items }} unit</td>
+          <td>
+            <strong>{{ formatRupiah(sale.total) }}</strong>
+          </td>
+          <td>{{ sale.method }}</td>
+          <td>
+              <span class="status-badge" [ngClass]="getStatusClass(sale.status)">
+                {{ sale.status }}
+              </span>
+          </td>
+          <td>
+            <button
+              type="button"
+              class="btn-delete"
+              (click)="deleteSale(sale)"
+              [disabled]="deletingSaleId === sale.id"
+            >
+              {{ deletingSaleId === sale.id ? 'Menghapus...' : 'Hapus' }}
+            </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Create sale modal -->
+<div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()">
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Buat Penjualan</h2>
+        <p>Masukkan informasi transaksi baru.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        (click)="closeForm()"
+        [disabled]="submitting"
+      >×</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="alert alert-error" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <div class="form-group">
+        <label>Nama Pelanggan</label>
+        <input
+          type="text"
+          list="customer-list"
+          [(ngModel)]="newSale.customer"
+          placeholder="Masukkan nama pelanggan"
+        />
+
+        <datalist id="customer-list">
+          <option *ngFor="let customer of customers" [value]="customer"></option>
+        </datalist>
+      </div>
+
+      <div class="form-group">
+        <label>Produk</label>
+        <select [(ngModel)]="newSale.productId">
+          <option value="">Pilih produk</option>
+          <option
+            *ngFor="let product of products"
+            [value]="product.id"
+            [disabled]="product.stock < 1"
+          >
+            {{ product.name }} - {{ product.variant }}
+            (Stok: {{ product.stock }})
+          </option>
+        </select>
+      </div>
+
+      <div class="product-preview" *ngIf="selectedProduct as product">
+        <div class="product-preview-icon">{{ product.emoji }}</div>
+        <div class="product-preview-info">
+          <strong>{{ product.name }}</strong>
+          <span>{{ product.category }} · {{ product.variant }}</span>
+          <span>Stok tersedia: {{ product.stock }}</span>
+        </div>
+        <strong class="product-price">
+          {{ formatRupiah(product.price) }}
+        </strong>
+      </div>
+
+      <div class="form-group">
+        <label>Jumlah Pembelian</label>
+        <input
+          type="number"
+          [(ngModel)]="newSale.qty"
+          min="1"
+          [max]="selectedProduct?.stock ?? 999999"
+        />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="newSale.status">
+            <option value="Selesai">Selesai</option>
+            <option value="Diproses">Diproses</option>
+            <option value="Menunggu Bayar">Menunggu Bayar</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Metode Pembayaran</label>
+          <select [(ngModel)]="newSale.method">
+            <option value="Tunai">Tunai</option>
+            <option value="Transfer">Transfer</option>
+            <option value="QRIS">QRIS</option>
+            <option value="Debit">Debit</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="total-preview">
+        <span>Total Pembayaran</span>
+        <strong>{{ formatRupiah(estimatedTotal) }}</strong>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn-outline"
+        (click)="closeForm()"
+        [disabled]="submitting"
+      >
+        Batal
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="createSale()"
+        [disabled]="submitting || products.length === 0"
+      >
+        {{ submitting ? 'Menyimpan...' : 'Simpan Penjualan' }}
+      </button>
+    </div>
+
+  </div>
+</div>
