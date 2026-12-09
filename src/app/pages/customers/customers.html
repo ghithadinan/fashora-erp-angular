@@ -1,1 +1,197 @@
-<p>customers works!</p>
+<div class="customers-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Data Pelanggan</h1>
+      <p>Kelola informasi dan pantau aktivitas pelanggan.</p>
+    </div>
+
+    <button class="btn-primary" (click)="openCreateForm()">
+      <span>+</span> Tambah Pelanggan
+    </button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon purple">♙</div>
+      <div>
+        <span class="summary-label">Total Pelanggan</span>
+        <h2>{{ totalCustomers }}</h2>
+        <small>Pelanggan terdaftar</small>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">▤</div>
+      <div>
+        <span class="summary-label">Total Transaksi</span>
+        <h2>{{ totalTransactions }}</h2>
+        <small>Seluruh transaksi</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error && !showForm">
+    {{ error }}
+  </div>
+
+  <div class="alert alert-success" *ngIf="success">
+    {{ success }}
+  </div>
+
+  <div class="content-card">
+    <div class="table-header">
+      <div>
+        <h3>Daftar Pelanggan</h3>
+        <p>Informasi pelanggan yang terdaftar di sistem.</p>
+      </div>
+
+      <div class="table-actions">
+        <input
+          type="search"
+          [(ngModel)]="search"
+          placeholder="Cari pelanggan..."
+          class="search-input"
+        />
+
+        <button
+          class="btn-outline"
+          (click)="loadCustomers()"
+          [disabled]="loading"
+        >
+          Muat Ulang
+        </button>
+      </div>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      Memuat data pelanggan...
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="!loading && filteredCustomers.length === 0"
+    >
+      <div class="empty-icon">♙</div>
+      <h3>
+        {{ search ? 'Pelanggan tidak ditemukan' : 'Belum ada pelanggan' }}
+      </h3>
+      <p>
+        {{
+          search
+            ? 'Coba gunakan kata kunci pencarian lainnya.'
+            : 'Pelanggan yang ditambahkan akan muncul di sini.'
+        }}
+      </p>
+    </div>
+
+    <div
+      class="table-wrapper"
+      *ngIf="!loading && filteredCustomers.length > 0"
+    >
+      <table>
+        <thead>
+        <tr>
+          <th>Nama Pelanggan</th>
+          <th>Jumlah Transaksi</th>
+          <th>Total Belanja</th>
+          <th>Aksi</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr *ngFor="let customer of filteredCustomers">
+          <td>
+            <div class="customer-info">
+              <div class="customer-avatar">
+                {{ customer.charAt(0).toUpperCase() }}
+              </div>
+              <strong>{{ customer }}</strong>
+            </div>
+          </td>
+
+          <td>{{ getCustomerTransactions(customer) }} transaksi</td>
+
+          <td>
+            <strong>
+              {{ formatRupiah(getCustomerRevenue(customer)) }}
+            </strong>
+          </td>
+
+          <td>
+            <button
+              class="btn-delete"
+              (click)="deleteCustomer(customer)"
+            >
+              Hapus
+            </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal tambah pelanggan -->
+<div
+  class="modal-backdrop"
+  *ngIf="showForm"
+  (click)="closeForm()"
+>
+  <div class="modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Tambah Pelanggan</h2>
+        <p>Masukkan nama pelanggan baru.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        (click)="closeForm()"
+        [disabled]="submitting"
+      >×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="alert alert-error" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <div class="form-group">
+        <label>Nama Pelanggan</label>
+        <input
+          type="text"
+          [(ngModel)]="newCustomer"
+          placeholder="Masukkan nama pelanggan"
+          (keyup.enter)="createCustomer()"
+          autofocus
+        />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn-outline"
+        (click)="closeForm()"
+        [disabled]="submitting"
+      >
+        Batal
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="createCustomer()"
+        [disabled]="submitting"
+      >
+        {{ submitting ? 'Menyimpan...' : 'Simpan Pelanggan' }}
+      </button>
+    </div>
+
+  </div>
+</div>

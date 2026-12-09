@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, shareReplay, tap, throwError } from 'rxjs';
+import { catchError, Observable, shareReplay, tap, throwError } from 'rxjs';
 
 export interface Product {
   id: string;
@@ -110,6 +110,27 @@ export class ApiService {
       restoredStock: number;
     }>(
       `${this.apiUrl}/sales/${encodeURIComponent(id)}`
+    ).pipe(
+      tap(() => {
+        this.bootstrapCache = undefined;
+      })
+    );
+  }
+
+  createCustomer(name: string): Observable<{ ok: boolean }> {
+    return this.http.post<{ ok: boolean }>(
+      `${this.apiUrl}/customers`,
+      { name }
+    ).pipe(
+      tap(() => {
+        this.bootstrapCache = undefined;
+      })
+    );
+  }
+
+  deleteCustomer(name: string): Observable<{ ok: boolean }> {
+    return this.http.delete<{ ok: boolean }>(
+      `${this.apiUrl}/customers/${encodeURIComponent(name)}`
     ).pipe(
       tap(() => {
         this.bootstrapCache = undefined;
