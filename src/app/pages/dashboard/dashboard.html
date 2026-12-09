@@ -1,0 +1,150 @@
+
+<div class="dashboard">
+  <div class="page-heading">
+    <div>
+      <h2>Dashboard</h2>
+      <p>Ringkasan aktivitas dan performa bisnis FASHORA.</p>
+    </div>
+    <button class="refresh-btn" (click)="loadDashboard()" [disabled]="loading">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="state-message">Memuat data dashboard...</div>
+
+  <div *ngIf="error && !loading" class="error-message">
+    {{ error }}
+    <button (click)="loadDashboard()">Coba lagi</button>
+  </div>
+
+  <ng-container *ngIf="!loading && !error">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-top"><span>Total Omzet</span><span class="stat-icon pink">Rp</span></div>
+        <h3>{{ formatRupiah(totalRevenue) }}</h3>
+        <p>Transaksi berstatus selesai</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top"><span>Total Transaksi</span><span class="stat-icon purple">▤</span></div>
+        <h3>{{ totalTransactions }}</h3>
+        <p>{{ completedSales.length }} transaksi selesai</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top"><span>Total Produk</span><span class="stat-icon blue">◈</span></div>
+        <h3>{{ products.length }}</h3>
+        <p>{{ lowStockProducts }} produk stok menipis</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top"><span>Total Pelanggan</span><span class="stat-icon green">♙</span></div>
+        <h3>{{ customers.length }}</h3>
+        <p>Data pelanggan terdaftar</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <section class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Grafik Penjualan</h3>
+            <p>Omzet transaksi selesai per hari</p>
+          </div>
+          <span class="period-label">7 hari</span>
+        </div>
+
+        <div class="chart">
+          <div class="chart-bars">
+            <div class="chart-column" *ngFor="let item of chart">
+              <span class="bar-value" *ngIf="item.revenue">
+                {{ formatRupiah(item.revenue) }}
+              </span>
+              <div class="bar-track">
+                <div class="bar" [style.height.%]="item.height"></div>
+              </div>
+              <span class="bar-label">{{ item.label }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel summary-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Ringkasan</h3>
+            <p>Informasi performa toko</p>
+          </div>
+        </div>
+
+        <div class="summary-item">
+          <span>Rata-rata transaksi selesai</span>
+          <strong>{{ formatRupiah(averageTransaction) }}</strong>
+        </div>
+        <div class="summary-item">
+          <span>Produk stok menipis</span>
+          <strong class="text-warning">{{ lowStockProducts }} produk</strong>
+        </div>
+        <div class="summary-item">
+          <span>Total unit terjual</span>
+          <strong>{{ totalUnitsSold }} unit</strong>
+        </div>
+      </section>
+    </div>
+
+    <div class="content-grid bottom-grid">
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Produk Terlaris</h3>
+            <p>Produk berdasarkan jumlah terjual</p>
+          </div>
+        </div>
+
+        <div class="product-list" *ngIf="topProducts.length; else noProducts">
+          <div class="product-item" *ngFor="let product of topProducts">
+            <div class="product-emoji">{{ product.emoji || '📦' }}</div>
+            <div class="product-info">
+              <strong>{{ product.name }}</strong>
+              <span>{{ product.category }} · {{ product.variant }}</span>
+            </div>
+            <div class="product-sold">
+              <strong>{{ product.sold }}</strong>
+              <span>Terjual</span>
+            </div>
+          </div>
+        </div>
+        <ng-template #noProducts>
+          <p class="empty-state">Belum ada data produk.</p>
+        </ng-template>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Transaksi Terbaru</h3>
+            <p>5 transaksi terakhir</p>
+          </div>
+        </div>
+
+        <div class="sales-list" *ngIf="latestSales.length; else noSales">
+          <div class="sale-item" *ngFor="let sale of latestSales">
+            <div class="sale-info">
+              <strong>{{ sale.customer }}</strong>
+              <span>{{ sale.id }} · {{ formatDate(sale.date) }}</span>
+            </div>
+            <div class="sale-amount">
+              <strong>{{ formatRupiah(sale.total) }}</strong>
+              <span class="status" [ngClass]="statusClass(sale.status)">
+                {{ sale.status }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <ng-template #noSales>
+          <p class="empty-state">Belum ada transaksi.</p>
+        </ng-template>
+      </section>
+    </div>
+  </ng-container>
+</div>
