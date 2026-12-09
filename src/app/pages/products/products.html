@@ -1,1 +1,206 @@
-<p>products works!</p>
+<section class="products-page">
+  <div class="page-header">
+    <div>
+      <h1>Produk</h1>
+      <p>Kelola katalog dan persediaan produk FASHORA.</p>
+    </div>
+
+    <button class="btn-primary" (click)="openCreateForm()">
+      + Tambah Produk
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <input
+      type="text"
+      placeholder="Cari nama, kategori, atau varian..."
+      [(ngModel)]="search"
+    />
+
+    <select [(ngModel)]="selectedCategory">
+      <option *ngFor="let category of categories" [value]="category">
+        {{ category }}
+      </option>
+    </select>
+  </div>
+
+  <div class="summary">
+    <div>
+      <span>Total Produk</span>
+      <strong>{{ products.length }}</strong>
+    </div>
+    <div>
+      <span>Produk Ditampilkan</span>
+      <strong>{{ filteredProducts.length }}</strong>
+    </div>
+    <div>
+      <span>Stok Menipis</span>
+      <strong>{{ products.filter(p => p.stock <= 8).length }}</strong>
+    </div>
+  </div>
+
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="loading" *ngIf="loading">
+    Memuat produk...
+  </div>
+
+  <div class="empty" *ngIf="!loading && filteredProducts.length === 0">
+    Produk tidak ditemukan.
+  </div>
+
+  <div class="product-grid" *ngIf="!loading && filteredProducts.length">
+    <article class="product-card" *ngFor="let product of filteredProducts">
+      <div class="product-icon">{{ product.emoji || '👕' }}</div>
+
+      <div class="product-info">
+        <span class="category">{{ product.category }}</span>
+        <h3>{{ product.name }}</h3>
+        <p>{{ product.variant }}</p>
+        <strong>{{ formatRupiah(product.price) }}</strong>
+      </div>
+
+      <div class="product-footer">
+        <div>
+          <span>Stok</span>
+          <strong [class.low-stock]="product.stock <= 8">
+            {{ product.stock }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Terjual</span>
+          <strong>{{ product.sold }}</strong>
+        </div>
+
+        <button class="btn-secondary" (click)="openRestock(product)">
+          Restock
+        </button>
+        <button
+          class="btn-danger"
+          (click)="deleteProduct(product)">
+          Hapus
+        </button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- Form Tambah Produk -->
+
+<div class="modal-backdrop" *ngIf="showForm">
+  <div class="modal product-modal">
+    <div class="modal-header">
+      <h2>Tambah Produk</h2>
+      <button type="button" class="close-btn" (click)="showForm = false">
+        ×
+      </button>
+    </div>
+
+    <form (ngSubmit)="createProduct()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nama Produk</label>
+          <input
+            name="name"
+            [(ngModel)]="newProduct.name"
+            placeholder="Contoh: Basic T-Shirt"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>SKU</label>
+          <input
+            name="id"
+            [(ngModel)]="newProduct.id"
+            placeholder="FSH-007"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Kategori</label>
+          <select
+            name="category"
+            [(ngModel)]="newProduct.category"
+            required
+          >
+            <option value="" disabled>Pilih kategori</option>
+            <option value="Atasan">Atasan</option>
+            <option value="Bawahan">Bawahan</option>
+            <option value="Dress">Dress</option>
+            <option value="Outerwear">Outerwear</option>
+            <option value="Aksesoris">Aksesoris</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Varian (warna/ukuran)</label>
+          <input
+            name="variant"
+            [(ngModel)]="newProduct.variant"
+            placeholder="Hitam / M"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Harga (Rp)</label>
+          <input
+            type="number"
+            name="price"
+            [(ngModel)]="newProduct.price"
+            placeholder="189000"
+            min="1"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Stok awal</label>
+          <input
+            type="number"
+            name="stock"
+            [(ngModel)]="newProduct.stock"
+            placeholder="0"
+            min="0"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-primary" type="submit">
+          Simpan Produk
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Form Restock -->
+<div class="modal-backdrop" *ngIf="showRestockForm">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Restock Produk</h2>
+      <button class="close-btn" (click)="showRestockForm = false">×</button>
+    </div>
+
+    <p>{{ restockProduct?.name }}</p>
+    <p>Stok saat ini: {{ restockProduct?.stock }}</p>
+
+    <form (ngSubmit)="restock()">
+      <label>Jumlah Tambahan</label>
+      <input
+        type="number"
+        name="restockQty"
+        [(ngModel)]="restockQty"
+        min="1"
+        required
+      />
+
+      <button class="btn-primary" type="submit">Tambah Stok</button>
+    </form>
+  </div>
+</div>

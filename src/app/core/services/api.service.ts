@@ -67,6 +67,14 @@ export class ApiService {
       .pipe(tap(() => this.refreshBootstrap()));
   }
 
+  deleteProduct(id: string): Observable<{ ok: boolean }> {
+    return this.http
+      .delete<{ ok: boolean }>(
+        `${this.apiUrl}/products/${encodeURIComponent(id)}`
+      )
+      .pipe(tap(() => this.refreshBootstrap()));
+  }
+
   createSale(data: {
     customer: string;
     productId: string;
