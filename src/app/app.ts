@@ -4,6 +4,7 @@ import {
   RouterLink,
   RouterLinkActive
 } from '@angular/router';
+import { APP_CONFIG } from '../app.config';
 
 @Component({
   selector: 'app-root',
@@ -13,6 +14,10 @@ import {
   styleUrl: './app.scss'
 })
 export class App {
+  constructor() {
+    document.title = APP_CONFIG.brandName;
+  }
+
   isMenuOpen = false;
 
   toggleMenu(): void {
@@ -22,4 +27,6 @@ export class App {
   closeMenu(): void {
     this.isMenuOpen = false;
   }
+
+  protected readonly APP_CONFIG = APP_CONFIG;
 }

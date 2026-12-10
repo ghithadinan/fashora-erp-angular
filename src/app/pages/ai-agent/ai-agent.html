@@ -1,11 +1,10 @@
-
 <div class="ai-page">
   <!-- Header -->
   <div class="ai-header">
     <div class="ai-title">
       <div class="ai-icon">✦</div>
       <div>
-        <h1>FASHORA AI Agent</h1>
+        <h1>{{ APP_CONFIG.brandName }} AI Agent</h1>
         <p>Asisten cerdas untuk membantu mengelola bisnis fashion kamu.</p>
       </div>
     </div>
@@ -20,7 +19,7 @@
     <span class="status-dot"></span>
     AI Assistant
     <span class="status-divider">|</span>
-    Terhubung ke data FASHORA
+    Terhubung ke data {{ APP_CONFIG.brandName }}
   </div>
 
   <!-- Chat Container -->
@@ -71,7 +70,7 @@
 
           <!-- Sender -->
           <div class="message-label">
-            {{ item.role === 'assistant' ? 'FASHORA AI' : 'Kamu' }}
+            {{ item.role === 'assistant' ? APP_CONFIG.brandName + ' AI' : 'Kamu' }}
           </div>
 
           <!-- Message Bubble -->
@@ -119,7 +118,7 @@
         <div class="avatar">✦</div>
 
         <div class="message-content">
-          <div class="message-label">FASHORA AI</div>
+          <div class="message-label">{{ APP_CONFIG.brandName }} AI</div>
 
           <div class="message-bubble typing">
             Sedang menganalisis data...
@@ -138,7 +137,7 @@
       <textarea
         [(ngModel)]="message"
         (keydown.enter)="onEnter($event)"
-        placeholder="Tanyakan sesuatu tentang bisnis FASHORA..."
+        [placeholder]="'Tanyakan sesuatu tentang bisnis ' + APP_CONFIG.brandName + '...'"
         rows="1"
         [disabled]="loading"
       ></textarea>

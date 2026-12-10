@@ -26,6 +26,11 @@
     "@angular/cli": "^21.2.7",
     "@angular/compiler-cli": "^21.2.0",
     "typescript": "~5.9.2",
+    "vitest": "^4.1.12",
     "wrangler": "^4.172.1"
+  },
+  "overrides": {
+    "tar": "^8.1.7",
+    "glob": "^14.0.9"
   }
 }

@@ -2,6 +2,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { ApiService, Product, Sale } from '../../core/services/api.service';
+import { APP_CONFIG } from '../../../app.config';
 
 interface ChartItem {
   label: string;
@@ -228,4 +229,6 @@ export class Dashboard implements OnInit {
 
     return `${year}-${month}-${day}`;
   }
+
+  protected readonly APP_CONFIG = APP_CONFIG;
 }

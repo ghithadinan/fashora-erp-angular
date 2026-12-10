@@ -3,6 +3,7 @@ import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { marked } from 'marked';
+import { APP_CONFIG } from '../../../app.config';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -27,17 +28,15 @@ export class AiAgent {
   messages: ChatMessage[] = [
     {
       role: 'assistant',
-      content:
-        'Halo! Saya FASHORA AI Assistant. Saya bisa membantu menganalisis penjualan, stok produk, pelanggan, dan performa bisnis tokomu.',
+      content: `Halo! Saya ${APP_CONFIG.brandName} AI Assistant. Saya bisa membantu menganalisis penjualan, stok produk, pelanggan, dan performa bisnis tokomu.`,
       time: new Date(),
     },
   ];
 
-
   suggestions = [
     {
       icon: '✧',
-      text: 'Bagaimana performa penjualan FASHORA saat ini?',
+      text: `Bagaimana performa penjualan ${APP_CONFIG.brandName} saat ini?`,
     },
     {
       icon: '✧',
@@ -53,7 +52,7 @@ export class AiAgent {
     },
     {
       icon: '✧',
-      text: 'Apa 3 rekomendasi strategi untuk meningkatkan penjualan FASHORA?',
+      text: `Apa 3 rekomendasi strategi untuk meningkatkan penjualan ${APP_CONFIG.brandName}?`,
     },
   ];
 
@@ -126,4 +125,6 @@ export class AiAgent {
       },
     ];
   }
+
+  protected readonly APP_CONFIG = APP_CONFIG;
 }

@@ -12,10 +12,13 @@
   <aside class="sidebar" [class.is-open]="isMenuOpen">
 
     <div class="brand">
-      <div class="brand-logo">F</div>
+      <div class="brand-logo">
+        {{ APP_CONFIG.brandName.charAt(0) }}
+      </div>
+
       <div>
-        <h2>FASHORA</h2>
-        <span>RETAIL MANAGEMENT</span>
+        <h2>{{ APP_CONFIG.brandName }}</h2>
+        <span>{{ APP_CONFIG.appName }}</span>
       </div>
 
       <button
@@ -29,40 +32,46 @@
     <div class="nav-label">WORKSPACE</div>
 
     <nav>
-      <a routerLink="/"
-         routerLinkActive="active"
-         [routerLinkActiveOptions]="{ exact: true }"
-         (click)="closeMenu()">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenu()">
         <span>▦</span> Dashboard
       </a>
 
-      <a routerLink="/sales"
-         routerLinkActive="active"
-         (click)="closeMenu()">
+      <a
+        routerLink="/sales"
+        routerLinkActive="active"
+        (click)="closeMenu()">
         <span>↗</span> Penjualan
       </a>
 
-      <a routerLink="/products"
-         routerLinkActive="active"
-         (click)="closeMenu()">
+      <a
+        routerLink="/products"
+        routerLinkActive="active"
+        (click)="closeMenu()">
         <span>◇</span> Produk
       </a>
 
-      <a routerLink="/customers"
-         routerLinkActive="active"
-         (click)="closeMenu()">
+      <a
+        routerLink="/customers"
+        routerLinkActive="active"
+        (click)="closeMenu()">
         <span>♙</span> Pelanggan
       </a>
 
-      <a routerLink="/reports"
-         routerLinkActive="active"
-         (click)="closeMenu()">
+      <a
+        routerLink="/reports"
+        routerLinkActive="active"
+        (click)="closeMenu()">
         <span>▥</span> Laporan
       </a>
 
-      <a routerLink="/ai-agent"
-         routerLinkActive="active"
-         (click)="closeMenu()">
+      <a
+        routerLink="/ai-agent"
+        routerLinkActive="active"
+        (click)="closeMenu()">
         <span>✧</span> AI Agent
       </a>
     </nav>
@@ -71,6 +80,7 @@
       <span class="status-dot"></span>
       API Connected
     </div>
+
   </aside>
 
   <main class="main-content">
@@ -89,8 +99,8 @@
         </button>
 
         <div>
-          <h3>FASHORA ERP</h3>
-          <p>Fashion Retail Management System</p>
+          <h3>{{ APP_CONFIG.appName }}</h3>
+          <p>{{ APP_CONFIG.description }}</p>
         </div>
       </div>
 

@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, Product } from '../../core/services/api.service';
+import { APP_CONFIG } from '../../../app.config';
 
 @Component({
   selector: 'app-products',
@@ -173,4 +174,6 @@ export class Products implements OnInit {
       maximumFractionDigits: 0
     }).format(value);
   }
+
+  protected readonly APP_CONFIG = APP_CONFIG;
 }
