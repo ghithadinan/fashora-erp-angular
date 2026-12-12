@@ -19,12 +19,14 @@
     "@angular/router": "^21.2.0",
     "marked": "^18.4.1",
     "rxjs": "~7.8.0",
+    "three": "^0.187.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^21.2.7",
     "@angular/cli": "^21.2.7",
     "@angular/compiler-cli": "^21.2.0",
+    "@types/three": "^0.187.0",
     "typescript": "~5.9.2",
     "vitest": "^4.1.12",
     "wrangler": "^4.172.1"

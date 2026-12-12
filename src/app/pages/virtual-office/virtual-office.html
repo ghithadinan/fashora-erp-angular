@@ -1,0 +1,173 @@
+
+<div class="office-page">
+  <header class="office-heading">
+    <div>
+      <span class="eyebrow">{{APP_CONFIG.brandName}} Workspace</span>
+      <h1>Virtual Office</h1>
+      <p>Pusat aktivitas empat AI Agent yang terhubung ke data operasional {{APP_CONFIG.brandName}}.</p>
+    </div>
+    <span class="live-indicator"><i></i> ERP CONNECTED</span>
+  </header>
+
+  <section class="metrics" aria-label="Ringkasan data ERP">
+    <article class="metric"><span>Produk</span><strong>{{ loading ? 'Memuat...' : productCount }}</strong></article>
+    <article class="metric"><span>Transaksi</span><strong>{{ loading ? 'Memuat...' : salesCount }}</strong></article>
+    <article class="metric"><span>Pelanggan</span><strong>{{ loading ? 'Memuat...' : customerCount }}</strong></article>
+    <article class="metric"><span>Stok menipis (≤ 5)</span><strong>{{ loading ? 'Memuat...' : lowStockCount }}</strong></article>
+  </section>
+
+  <section class="office-card">
+    <div class="card-heading">
+      <div>
+        <h2>AI Workspace</h2>
+        <p>Avatar bergerak mengikuti status agent dari API (pembaruan berkala 10 detik).</p>
+      </div>
+      <span class="demo-tag">THREE.JS</span>
+    </div>
+    <canvas #officeCanvas class="office-canvas" aria-label="Kantor virtual 3D empat AI Agent"></canvas>
+    @if (error) {
+      <p class="error-message" role="alert">{{ error }}</p>
+    }
+  </section>
+
+  <!-- Agent Workspace selalu ditampilkan -->
+  <!-- Agent Workspace -->
+  <section class="agent-section">
+    <div>
+      <h2>Agent Workspace</h2>
+      <p>Status dan aktivitas masing-masing AI Agent.</p>
+    </div>
+
+    <div class="agent-grid">
+      @for (agent of agents; track agent.id) {
+        <article class="agent-card">
+        <span class="agent-avatar" [style.background]="agent.color">
+          {{ agent.id.charAt(0).toUpperCase() }}
+        </span>
+
+          <div>
+            <strong>{{ agent.name }}</strong>
+
+            <small>
+              @switch (agent.id) {
+                @case ('sales') {
+                  Analisis penjualan
+                }
+                @case ('inventory') {
+                  Analisis persediaan
+                }
+                @case ('customer') {
+                  Analisis pelanggan
+                }
+                @case ('manager') {
+                  Analisis dan koordinasi bisnis
+                }
+              }
+            </small>
+          </div>
+
+          <span class="status" [class.working]="agent.status === 'working'">
+          {{ agent.status === 'working' ? 'Working' : 'Ready' }}
+        </span>
+        </article>
+      } @empty {
+        <p class="empty-state">Memuat status empat AI Agent...</p>
+      }
+    </div>
+  </section>
+
+  <!-- Form tugas selalu ditampilkan -->
+  <section class="office-card task-panel">
+    <div class="card-heading">
+      <div>
+        <h2>Berikan Tugas</h2>
+        <p>Agent menganalisis snapshot data D1. Tidak ada perubahan transaksi atau stok otomatis.</p>
+      </div>
+    </div>
+
+    <div class="task-form">
+      <label for="agentSelect">Agent tujuan</label>
+      <select id="agentSelect" [(ngModel)]="selectedAgent">
+        <option value="manager">Manager Agent — koordinasi semua agent</option>
+        <option value="sales">Sales Agent</option>
+        <option value="inventory">Inventory Agent</option>
+        <option value="customer">Customer Agent</option>
+      </select>
+
+      <label for="agentPrompt">Instruksi</label>
+      <textarea id="agentPrompt" rows="3" [(ngModel)]="prompt" maxlength="2000"></textarea>
+
+      <button type="button" (click)="submitTask()" [disabled]="submitting || !prompt.trim()">
+        {{ submitting ? 'Agent sedang bekerja…' : 'Jalankan tugas' }}
+      </button>
+    </div>
+
+    @if (selectedTask) {
+      <div class="result-panel">
+        <div class="result-heading">
+          <strong>Hasil tugas {{ selectedTask.id }}</strong>
+          <span class="status" [class.failed]="selectedTask.status === 'failed'">
+            {{ selectedTask.status }}
+          </span>
+        </div>
+        <pre>{{ selectedTask.result || selectedTask.error || 'Belum ada hasil.' }}</pre>
+      </div>
+    }
+  </section>
+
+  <!-- Riwayat dan aktivitas selalu ditampilkan -->
+  <section class="two-columns">
+    <div class="office-card">
+      <div class="card-heading">
+        <div>
+          <h2>Riwayat Tugas</h2>
+          <p>20 tugas terbaru</p>
+        </div>
+      </div>
+
+      <div class="task-list">
+        @for (task of tasks; track task.id) {
+          <button type="button" class="task-row" (click)="selectTask(task)">
+            <span>
+              <strong>{{ task.agent_id }}</strong>
+              <small>{{ task.prompt }}</small>
+            </span>
+            <span class="status" [class.failed]="task.status === 'failed'">
+              {{ task.status }}
+            </span>
+          </button>
+        } @empty {
+          <p class="empty-state">Memuat riwayat tugas...</p>
+        }
+      </div>
+    </div>
+
+    <div class="office-card">
+      <div class="card-heading">
+        <div>
+          <h2>Activity Feed</h2>
+          <p>30 aktivitas terbaru</p>
+        </div>
+      </div>
+
+      <div class="activity-list">
+        @for (activity of activities; track activity.id) {
+          <article class="activity-row">
+            <span
+              class="activity-dot"
+              [class.success]="activity.status === 'success'"
+              [class.failed]="activity.status === 'error'">
+            </span>
+            <div>
+              <strong>{{ activity.agent_id }} · {{ activity.action }}</strong>
+              <small>{{ activity.message }}</small>
+              <time>{{ activity.created_at | date:'short' }}</time>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty-state">Memuat aktivitas agent...</p>
+        }
+      </div>
+    </div>
+  </section>
+</div>
