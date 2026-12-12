@@ -120,43 +120,49 @@
       <div class="card-heading">
         <div>
           <h2>Riwayat Tugas</h2>
-          <p>20 tugas terbaru</p>
+          <p>{{ visibleTasks.length }} dari {{ tasks.length }} tugas ditampilkan</p>
         </div>
       </div>
 
       <div class="task-list">
-        @for (task of tasks; track task.id) {
+        @for (task of visibleTasks; track task.id) {
           <button type="button" class="task-row" (click)="selectTask(task)">
-            <span>
-              <strong>{{ task.agent_id }}</strong>
-              <small>{{ task.prompt }}</small>
-            </span>
+        <span>
+          <strong>{{ task.agent_id }}</strong>
+          <small>{{ task.prompt }}</small>
+        </span>
             <span class="status" [class.failed]="task.status === 'failed'">
-              {{ task.status }}
-            </span>
+          {{ task.status }}
+        </span>
           </button>
         } @empty {
-          <p class="empty-state">Memuat riwayat tugas...</p>
+          <p class="empty-state">Belum ada riwayat tugas.</p>
         }
       </div>
+
+      @if (visibleTasks.length < tasks.length) {
+        <button type="button" class="load-more" (click)="loadMoreTasks()">
+          Muat lebih banyak
+        </button>
+      }
     </div>
 
     <div class="office-card">
       <div class="card-heading">
         <div>
           <h2>Activity Feed</h2>
-          <p>30 aktivitas terbaru</p>
+          <p>{{ visibleActivities.length }} dari {{ activities.length }} aktivitas ditampilkan</p>
         </div>
       </div>
 
       <div class="activity-list">
-        @for (activity of activities; track activity.id) {
+        @for (activity of visibleActivities; track activity.id) {
           <article class="activity-row">
-            <span
-              class="activity-dot"
-              [class.success]="activity.status === 'success'"
-              [class.failed]="activity.status === 'error'">
-            </span>
+        <span
+          class="activity-dot"
+          [class.success]="activity.status === 'success'"
+          [class.failed]="activity.status === 'error'">
+        </span>
             <div>
               <strong>{{ activity.agent_id }} · {{ activity.action }}</strong>
               <small>{{ activity.message }}</small>
@@ -164,9 +170,15 @@
             </div>
           </article>
         } @empty {
-          <p class="empty-state">Memuat aktivitas agent...</p>
+          <p class="empty-state">Belum ada aktivitas agent.</p>
         }
       </div>
+
+      @if (visibleActivities.length < activities.length) {
+        <button type="button" class="load-more" (click)="loadMoreActivities()">
+          Muat lebih banyak
+        </button>
+      }
     </div>
   </section>
 </div>

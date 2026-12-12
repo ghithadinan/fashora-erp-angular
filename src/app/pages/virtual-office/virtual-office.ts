@@ -49,6 +49,25 @@ export class VirtualOffice implements AfterViewInit, OnDestroy {
   agents: AiAgent[] = [];
   tasks: AiTask[] = [];
   activities: AiActivity[] = [];
+  tasksLimit = 5;
+  activitiesLimit = 10;
+
+  get visibleTasks(): AiTask[] {
+    return this.tasks.slice(0, this.tasksLimit);
+  }
+
+  get visibleActivities(): AiActivity[] {
+    return this.activities.slice(0, this.activitiesLimit);
+  }
+
+  loadMoreTasks(): void {
+    this.tasksLimit += 5;
+  }
+
+  loadMoreActivities(): void {
+    this.activitiesLimit += 10;
+  }
+
   selectedAgent: AiAgent['id'] = 'manager';
   prompt = 'Analisis kondisi bisnis ' + APP_CONFIG.brandName + ' saat ini dan berikan tiga prioritas tindakan.';
   selectedTask?: AiTask;
